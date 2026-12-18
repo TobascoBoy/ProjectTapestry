@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="robots" content="noindex, nofollow" />
+  <meta name="referrer" content="no-referrer" />
+  <title>Tapestry admin</title>
+  <link rel="icon" href="/favicon.ico" />
+  <link rel="stylesheet" href="app.css" />
+</head>
+<body>
+  <!-- Signed out -->
+  <main id="signin" class="signin" hidden>
+    <h1>Tapestry admin</h1>
+    <p class="muted">Sign in with the phone number on your Tapestry account. Only an admin account gets in.</p>
+    <form id="phone-form" class="stack">
+      <label for="phone">Phone number</label>
+      <input id="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="(541) 555-0123" required />
+      <button type="submit" class="primary">Text me a code</button>
+    </form>
+    <form id="code-form" class="stack" hidden>
+      <label for="code">Code from the text</label>
+      <input id="code" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="8" required />
+      <button type="submit" class="primary">Sign in</button>
+      <button type="button" id="code-back" class="plain">Use a different number</button>
+    </form>
+    <p id="signin-error" class="error" role="alert"></p>
+  </main>
+
+  <!-- Signed in -->
+  <div id="app" class="app" hidden>
+    <header class="bar">
+      <strong>Tapestry admin</strong>
+      <nav id="nav" aria-label="Sections">
+        <button data-view="overview" class="tab">Overview</button>
+        <button data-view="reports" class="tab">Reports <span id="nav-open" class="count" hidden></span></button>
+        <button data-view="blocks" class="tab">Blocks</button>
+      </nav>
+      <span class="spacer"></span>
+      <button id="refresh" class="plain">Refresh</button>
+      <button id="signout" class="plain">Sign out</button>
+    </header>
+    <p id="app-error" class="error banner" role="alert" hidden></p>
+
+    <section id="view-overview" class="view" hidden></section>
+
+    <section id="view-reports" class="view" hidden>
+      <div class="filters" id="report-filters" role="tablist" aria-label="Which reports">
+        <button data-list="open" class="chip">Needs a decision</button>
+        <button data-list="ncmec" class="chip">To report to NCMEC</button>
+        <button data-list="resolved" class="chip">Resolved</button>
+      </div>
+      <div class="split">
+        <ul id="report-list" class="list" aria-label="Reports"></ul>
+        <article id="report-detail" class="detail" aria-live="polite"></article>
+      </div>
+    </section>
+
+    <section id="view-blocks" class="view" hidden></section>
+  </div>
+
+  <dialog id="confirm">
+    <form method="dialog" class="stack">
+      <h2 id="confirm-title"></h2>
+      <p id="confirm-body" class="muted"></p>
+      <div class="row end">
+        <button value="cancel" class="plain">Cancel</button>
+        <button value="ok" id="confirm-ok" class="danger">OK</button>
+      </div>
+    </form>
+  </dialog>
+
+  <div id="tip" class="tip" hidden></div>
+  <script src="app.js"></script>
+</body>
+</html>

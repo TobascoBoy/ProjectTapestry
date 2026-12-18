@@ -15,3 +15,15 @@
 /f/*
   Cache-Control: no-store
   Referrer-Policy: no-referrer
+
+# The admin dashboard (2026-12-18). The page holds no secret: every action is decided by the
+# database against the signed-in account. These headers are the second line: nothing here is
+# cached or indexed, it cannot be framed, and it can run only its own script and talk only to
+# our own Supabase project.
+/admin/*
+  Cache-Control: no-store
+  Referrer-Policy: no-referrer
+  X-Robots-Tag: noindex, nofollow
+  X-Frame-Options: DENY
+  X-Content-Type-Options: nosniff
+  Content-Security-Policy: default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' blob:; media-src blob:; connect-src https://jrdikjncaxdzxmxcddjv.supabase.co; base-uri 'none'; form-action 'none'; frame-ancestors 'none'
