@@ -418,8 +418,11 @@ function confirmBox(title, body, okLabel) {
   return new Promise((resolve) => {
     const d = $('confirm');
     $('confirm-title').textContent = title; $('confirm-body').textContent = body; $('confirm-ok').textContent = okLabel;
-    d.onclose = () => resolve(d.returnValue === 'ok');
-    d.returnValue = 'cancel'; d.showModal();
+    let answer = false;
+    $('confirm-ok').onclick = () => { answer = true; d.close(); };
+    $('confirm-cancel').onclick = () => d.close();
+    d.onclose = () => resolve(answer);
+    d.showModal();
   });
 }
 async function act(box, fn) {

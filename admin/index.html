@@ -61,14 +61,14 @@
   </div>
 
   <dialog id="confirm">
-    <form method="dialog" class="stack">
+    <div class="stack">
       <h2 id="confirm-title"></h2>
       <p id="confirm-body" class="muted"></p>
       <div class="row end">
-        <button value="cancel" class="plain">Cancel</button>
-        <button value="ok" id="confirm-ok" class="danger">OK</button>
+        <button type="button" id="confirm-cancel" class="plain">Cancel</button>
+        <button type="button" id="confirm-ok" class="danger">OK</button>
       </div>
-    </form>
+    </div>
   </dialog>
 
   <div id="tip" class="tip" hidden></div>
