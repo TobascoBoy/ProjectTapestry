@@ -29,7 +29,7 @@ a{color:inherit}
 :focus-visible{outline:2px solid var(--ink);outline-offset:2px}
 .top{max-width:1000px;margin:0 auto;padding:20px 24px 0;display:flex;align-items:center;gap:10px;font-weight:600}
 .top a{display:flex;align-items:center;gap:10px;text-decoration:none}
-.top img{width:28px;height:28px;border-radius:7px}
+.top .logo{display:block;width:56px;aspect-ratio:240/153;background:var(--ink);-webkit-mask:url(/logo-mark.png) center/contain no-repeat;mask:url(/logo-mark.png) center/contain no-repeat}
 main{max-width:1000px;margin:0 auto;padding:36px 24px 72px;display:flex;flex-direction:column;gap:52px}
 header.intro{display:flex;flex-direction:column;gap:14px}
 .status{display:flex;flex-wrap:wrap;gap:8px;font-size:13px;color:var(--muted)}
@@ -77,7 +77,7 @@ figcaption{font-size:14px;color:var(--muted);max-width:70ch;margin-top:10px}
 .card .cap div span{display:block;font-size:11.500px;color:#a0a0a8}
 .pill{background:#fff;color:#141416;font-size:12px;font-weight:700;border-radius:999px;padding:4px 11px}
 .appline{display:flex;align-items:center;gap:5px;font-size:10.500px;color:#8d8d94;padding:0 4px}
-.appline img{width:13px;height:13px;border-radius:3px;background:#fff}
+.appline img{width:15px;height:15px;border-radius:4px;background:#fff;object-fit:contain;padding:1.500px}
 .appline.out{align-self:flex-end}
 .dl{align-self:flex-end;font-size:10.500px;color:#8d8d94;margin-top:-4px;padding-right:4px}
 .pic img,.tile img,.pend img{position:absolute;filter:drop-shadow(0 2px 3px rgba(0,0,0,.35))}
@@ -95,7 +95,7 @@ figcaption{font-size:14px;color:var(--muted);max-width:70ch;margin-top:10px}
 .tray{background:#17171a;border-top:1px solid #242428;padding:8px 12px 0;flex:none}
 .apps{display:flex;gap:10px;padding-bottom:9px;border-bottom:1px solid #242428;margin-bottom:9px}
 .apps i{width:28px;height:28px;border-radius:8px;background:#2a2a2f;flex:none}
-.apps img{width:28px;height:28px;border-radius:8px;background:#fff;box-shadow:0 0 0 2px #0a84ff}
+.apps img{width:28px;height:28px;border-radius:8px;background:#fff;object-fit:contain;padding:3px;box-shadow:0 0 0 2px #0a84ff}
 .trayhead{display:flex;justify-content:space-between;font-size:13px;font-weight:600;margin-bottom:6px}
 .trayhead span{font-weight:400;color:#8d8d94}
 .grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px 6px}
@@ -142,7 +142,7 @@ footer{font-size:14px;color:var(--muted);border-top:1px solid var(--line);paddin
 </style>
 </head>
 <body>
-<div class="top"><a href="/"><img src="/logo-mark.png" alt="">Tapestry</a></div>
+<div class="top"><a href="/" aria-label="Tapestry home"><span class="logo"></span></a></div>
 <main>
 <header class="intro">
   <div class="status"><span>Working sketch</span><span>Still forming</span><span>Updated December 18, 2026</span></div>
