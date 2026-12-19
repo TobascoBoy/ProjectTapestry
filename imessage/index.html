@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Tapestry in iMessage</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="description" content="A working sketch of Tapestry's scrap collecting inside iMessage.">
+<link rel="icon" href="/favicon.ico">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&display=swap" rel="stylesheet">
+<style>
+/* Layout idea: one reading column of notes; each figure is a phone on the left with numbered
+   notes beside it. The page is black and white like the app's shell; colour is the scraps. */
+:root{
+  --bg:#fbfbf9; --ink:#141416; --muted:#62626a; --line:#d9d9d4; --panel:#f0f0ec;
+  --mark:#141416; --mark-ink:#fbfbf9;
+  --font:"DM Sans",system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif;
+}
+@media (prefers-color-scheme: dark){
+  :root{--bg:#121214; --ink:#f1f1ee; --muted:#a3a3aa; --line:#34343a; --panel:#1c1c20;
+        --mark:#f1f1ee; --mark-ink:#121214; color-scheme:dark}
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 var(--font)}
+a{color:inherit}
+:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.top{max-width:1000px;margin:0 auto;padding:20px 24px 0;display:flex;align-items:center;gap:10px;font-weight:600}
+.top a{display:flex;align-items:center;gap:10px;text-decoration:none}
+.top img{width:28px;height:28px;border-radius:7px}
+main{max-width:1000px;margin:0 auto;padding:36px 24px 72px;display:flex;flex-direction:column;gap:52px}
+header.intro{display:flex;flex-direction:column;gap:14px}
+.status{display:flex;flex-wrap:wrap;gap:8px;font-size:13px;color:var(--muted)}
+.status span{border:1px solid var(--line);border-radius:999px;padding:3px 11px}
+h1{font:700 clamp(36px,6.5vw,60px)/1.02 var(--font);margin:0;letter-spacing:-.03em;text-wrap:balance}
+h2{font:700 27px/1.15 var(--font);margin:0;letter-spacing:-.015em;text-wrap:balance}
+h3{font:700 16px/1.3 var(--font);margin:0 0 4px}
+p{margin:0 0 12px;max-width:65ch}
+p:last-child{margin-bottom:0}
+.lead{font-size:20px;line-height:1.45;max-width:60ch}
+.muted{color:var(--muted)}
+section{display:flex;flex-direction:column;gap:20px}
+
+/* figure: phone + notes */
+figure{margin:0}
+.fig{display:grid;grid-template-columns:auto 1fr;gap:40px;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:32px}
+.notes{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:22px}
+.notes li{display:grid;grid-template-columns:28px 1fr;gap:12px}
+.notes p{font-size:15.5px;margin:0;color:var(--muted)}
+.n{display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:50%;background:var(--mark);color:var(--mark-ink);font:700 14px var(--font);flex:none}
+figcaption{font-size:14px;color:var(--muted);max-width:70ch;margin-top:10px}
+@media (max-width:760px){.fig{grid-template-columns:1fr;justify-items:center;padding:22px 14px}.notes{width:100%}}
+
+/* the phone: always dark, like Messages in dark mode */
+.phone{width:318px;flex:none;background:#000;border-radius:54px;padding:11px;box-shadow:0 0 0 2px #3b3b40,0 0 0 5px #17171a,0 24px 50px rgba(0,0,0,.28);position:relative;color:#fff;font:15px/1.3 -apple-system,"SF Pro Text",var(--font)}
+.screen{background:#000;border-radius:44px;overflow:hidden;display:flex;flex-direction:column;height:668px;position:relative}
+.island{position:absolute;top:10px;left:50%;transform:translateX(-50%);width:92px;height:27px;border-radius:16px;background:#0c0c0e;border:1px solid #1d1d20;z-index:3}
+.statusbar{display:flex;justify-content:space-between;align-items:center;padding:14px 26px 0;font-weight:600;font-size:14px;height:44px}
+.statusbar .r{display:flex;gap:5px;align-items:center}
+.sig{display:flex;gap:2px;align-items:flex-end;height:11px}
+.sig i{width:3px;background:#fff;border-radius:1px}
+.sig i:nth-child(1){height:4px}.sig i:nth-child(2){height:6px}.sig i:nth-child(3){height:8px}.sig i:nth-child(4){height:11px}
+.batt{width:23px;height:11px;border:1px solid rgba(255,255,255,.55);border-radius:3.500px;padding:1px}
+.batt i{display:block;height:100%;width:72%;background:#fff;border-radius:2px}
+.who{display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 0 9px;border-bottom:1px solid #1c1c1f;position:relative}
+.who .back{position:absolute;left:14px;top:14px;color:#0a84ff;font-size:24px;line-height:1}
+.av{width:38px;height:38px;border-radius:50%;background:linear-gradient(#a4a9b6,#7b8090);display:flex;align-items:center;justify-content:center;font-weight:600;font-size:16px}
+.who small{font-size:11px;color:#d0d0d4}
+.thread{flex:1;padding:10px 12px 6px;display:flex;flex-direction:column;gap:8px;overflow:hidden}
+.card{background:#26262a;border-radius:18px;overflow:hidden;position:relative;width:238px}
+.card.out{align-self:flex-end}
+.card .pic{height:104px;position:relative;background:#303035}
+.card .cap{padding:8px 12px 9px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.card b{display:block;font-size:12.500px;font-weight:600;white-space:nowrap}
+.card .cap div span{display:block;font-size:11.500px;color:#a0a0a8}
+.pill{background:#fff;color:#141416;font-size:12px;font-weight:700;border-radius:999px;padding:4px 11px}
+.appline{display:flex;align-items:center;gap:5px;font-size:10.500px;color:#8d8d94;padding:0 4px}
+.appline img{width:13px;height:13px;border-radius:3px;background:#fff}
+.appline.out{align-self:flex-end}
+.dl{align-self:flex-end;font-size:10.500px;color:#8d8d94;margin-top:-4px;padding-right:4px}
+.pic img,.tile img,.pend img{position:absolute;filter:drop-shadow(0 2px 3px rgba(0,0,0,.35))}
+.tilecard{display:grid;grid-template-columns:100px 1fr;width:238px}
+.tile{width:100px;height:100px;background:#f6f4ee;position:relative;overflow:hidden}
+.tilecard .cap{flex-direction:column;align-items:flex-start;justify-content:center}
+.compose{display:flex;align-items:flex-end;gap:8px;padding:6px 12px 8px}
+.plus{width:30px;height:30px;border-radius:50%;background:#26262a;color:#b9b9bf;display:flex;align-items:center;justify-content:center;font-size:20px;line-height:1;flex:none}
+.field{flex:1;border:1px solid #3a3a40;border-radius:19px;min-height:32px;padding:6px 12px;color:#6b6b72;font-size:14px;display:flex;align-items:flex-end;justify-content:space-between;gap:8px}
+.send{width:26px;height:26px;border-radius:50%;background:#0a84ff;flex:none;display:flex;align-items:center;justify-content:center}
+.send svg{width:13px;height:13px}
+.pend{background:#26262a;border-radius:14px;display:grid;grid-template-columns:78px 1fr;align-items:center;width:178px;height:74px;color:#fff}
+.pend .st{position:relative;height:74px}
+.homebar{width:118px;height:5px;border-radius:3px;background:#fff;margin:6px auto 8px;opacity:.9;flex:none}
+.tray{background:#17171a;border-top:1px solid #242428;padding:8px 12px 0;flex:none}
+.apps{display:flex;gap:10px;padding-bottom:9px;border-bottom:1px solid #242428;margin-bottom:9px}
+.apps i{width:28px;height:28px;border-radius:8px;background:#2a2a2f;flex:none}
+.apps img{width:28px;height:28px;border-radius:8px;background:#fff;box-shadow:0 0 0 2px #0a84ff}
+.trayhead{display:flex;justify-content:space-between;font-size:13px;font-weight:600;margin-bottom:6px}
+.trayhead span{font-weight:400;color:#8d8d94}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px 6px}
+.cell{height:74px;display:flex;align-items:center;justify-content:center;position:relative}
+.cell img{max-width:92%;max-height:68px;filter:drop-shadow(0 2px 3px rgba(0,0,0,.35))}
+.cell.on img{opacity:.32}
+.cell.on::after{content:"";position:absolute;top:2px;right:6px;width:18px;height:18px;border-radius:50%;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 18'%3E%3Cpath d='M5 9.300l2.700 2.700L13 6.300' fill='none' stroke='%23141416' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/18px no-repeat}
+.new{width:56px;height:56px;border:1.500px dashed #77777f;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff;font-size:22px;line-height:1}
+.new small{font-size:10px;color:#a0a0a8;margin-top:2px}
+.pin{position:absolute;z-index:4;width:22px;height:22px;border-radius:50%;background:#fff;color:#141416;font:700 12px var(--font);display:flex;align-items:center;justify-content:center;box-shadow:0 0 0 3px rgba(0,0,0,.55)}
+.faded{opacity:.4}
+@media (prefers-reduced-motion:no-preference){
+  .tile img{animation:bob 5s ease-in-out infinite}
+  .tile img:nth-child(2){animation-delay:-1.200s}.tile img:nth-child(3){animation-delay:-2.400s}.tile img:nth-child(4){animation-delay:-3.600s}
+  @keyframes bob{50%{translate:0 -3px;rotate:2deg}}
+}
+
+/* steps, lists, questions */
+ol.steps{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:18px;counter-reset:s}
+ol.steps li{counter-increment:s;border-top:2px solid var(--ink);padding-top:12px}
+ol.steps li::before{content:counter(s);display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:50%;background:var(--mark);color:var(--mark-ink);font:700 14px var(--font);margin-bottom:8px}
+ol.steps p{font-size:16px}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px}
+.col{border:1px solid var(--line);border-radius:16px;padding:16px 18px;background:var(--panel)}
+.col ul{margin:8px 0 0;padding-left:18px;font-size:15.500px}
+.col li{margin:6px 0}
+.tag{display:inline-block;font:700 12px var(--font);letter-spacing:.06em;text-transform:uppercase}
+.q{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px 28px}
+.q div{border-left:2px solid var(--ink);padding-left:14px}
+.q p{font-size:16px}
+
+/* system drawing */
+.draw{overflow-x:auto;border:1px solid var(--line);border-radius:20px;background:var(--panel);padding:18px}
+.draw svg{display:block;width:100%;min-width:720px;height:auto}
+svg text{font-family:var(--font)}
+.lead-line{stroke:currentColor;stroke-width:1.200;fill:none}
+.box{fill:var(--bg);stroke:currentColor;stroke-width:1.500}
+.box-k{fill:var(--mark);stroke:var(--mark)}
+.bt{font-size:14px;font-weight:700;fill:currentColor}
+.bs{font-size:12px;fill:var(--muted)}
+.bt-k{fill:var(--mark-ink)} .bs-k{fill:var(--mark-ink);opacity:.75}
+.al{font-size:12px;fill:currentColor}
+footer{font-size:14px;color:var(--muted);border-top:1px solid var(--line);padding-top:16px;display:flex;flex-wrap:wrap;gap:6px 18px;justify-content:space-between}
+</style>
+</head>
+<body>
+<div class="top"><a href="/"><img src="/logo-mark.png" alt="">Tapestry</a></div>
+<main>
+<header class="intro">
+  <div class="status"><span>Working sketch</span><span>Still forming</span><span>Updated December 18, 2026</span></div>
+  <h1>Tapestry in iMessage</h1>
+  <p class="lead">The idea is to move Tapestry's sending and collecting into iMessage, where people already talk. The app's own chat stays, but it becomes the second place, not the first.</p>
+  <p class="muted">A scrap is our word for a sticker: something cut out of a photo or video. A stack is the pile of scraps two people have collected together. A tile is the collage they make from it.</p>
+</header>
+
+<section aria-labelledby="h-thread">
+  <h2 id="h-thread">What the thread looks like</h2>
+  <figure>
+    <div class="fig">
+      <div class="phone" role="img" aria-label="An iMessage thread with three Tapestry bubbles: an invite carrying a starting stack of scraps, a reply showing the stack with two more scraps on top, and a finished tile.">
+        <div class="screen">
+          <div class="island"></div>
+          <div class="statusbar"><span>2:57</span><span class="r"><span class="sig"><i></i><i></i><i></i><i></i></span><span class="batt"><i></i></span></span></div>
+          <div class="who"><span class="back">&#8249;</span><div class="av">S</div><small>Sam</small></div>
+          <div class="thread">
+            <div class="card">
+              <span class="pin" style="top:8px;right:8px">1</span>
+              <div class="pic">
+                <img src="/scraps/s1.png" alt="" style="height:88px;left:62px;top:8px;rotate:-14deg">
+                <img src="/scraps/s2.png" alt="" style="height:70px;left:92px;top:20px;rotate:10deg">
+                <img src="/scraps/s3.png" alt="" style="height:84px;left:76px;top:12px;rotate:-3deg">
+              </div>
+              <div class="cap"><div><b>Sam started a tapestry</b><span>Collect scraps together?</span></div><span class="pill" style="color:#141416;font-size:12px">Add</span></div>
+            </div>
+            <div class="appline"><img src="/logo-mark.png" alt="">Tapestry</div>
+
+            <div class="card out">
+              <span class="pin" style="top:8px;left:8px">2</span>
+              <div class="pic">
+                <img src="/scraps/s1.png" alt="" style="height:88px;left:56px;top:8px;rotate:-14deg">
+                <img src="/scraps/s2.png" alt="" style="height:70px;left:86px;top:20px;rotate:10deg">
+                <img src="/scraps/s3.png" alt="" style="height:84px;left:70px;top:12px;rotate:-3deg">
+                <img src="/scraps/s7.png" alt="" style="height:76px;left:98px;top:18px;rotate:12deg">
+                <img src="/scraps/s5.png" alt="" style="height:86px;left:74px;top:10px;rotate:-7deg">
+              </div>
+              <div class="cap"><div><b>You added 2 scraps</b><span>5 in the stack</span></div></div>
+            </div>
+            <div class="dl">Delivered</div>
+
+            <div class="card tilecard">
+              <span class="pin" style="top:8px;right:8px">3</span>
+              <div class="tile">
+                <img src="/scraps/s3.png" alt="" style="height:46px;left:8px;top:6px;rotate:-8deg">
+                <img src="/scraps/s5.png" alt="" style="height:48px;left:58px;top:6px;rotate:9deg">
+                <img src="/scraps/s2.png" alt="" style="height:36px;left:6px;top:58px;rotate:6deg">
+                <img src="/scraps/s7.png" alt="" style="height:42px;left:54px;top:54px;rotate:-6deg">
+              </div>
+              <div class="cap"><div><b>Sam made a tile</b><span>Tap to open</span></div></div>
+            </div>
+          </div>
+          <div class="compose"><div class="plus">+</div><div class="field">iMessage</div></div>
+          <div class="homebar"></div>
+        </div>
+      </div>
+      <ol class="notes">
+        <li><span class="n">1</span><div><h3>The invite</h3><p>One person starts a tapestry and picks a few scraps to send with it, so the stack starts with something in it.</p></div></li>
+        <li><span class="n">2</span><div><h3>The stack, updated</h3><p>The friend taps Add, puts their own scraps on top and sends. A new bubble shows the whole stack, newest on top, the same way the stack looks in the app.</p></div></li>
+        <li><span class="n">3</span><div><h3>The tile</h3><p>Either person collages the shared scraps into a tile. It lands in the thread as its own bubble, animated if Apple allows it.</p></div></li>
+      </ol>
+    </div>
+    <figcaption>The friend's phone. Everything travels in bubbles, because a sticker on its own can't be tapped in iMessage.</figcaption>
+  </figure>
+</section>
+
+<section aria-labelledby="h-flow">
+  <h2 id="h-flow">How it goes</h2>
+  <ol class="steps">
+    <li><h3>Start</h3><p>In an iMessage conversation, one person sends an invite to make a tapestry together. They choose a few scraps to send with it as a stack.</p></li>
+    <li><h3>Accept and add</h3><p>The friend taps the invite, sees the stack, adds scraps of their own and sends. A new bubble shows the stack with their scraps on top.</p></li>
+    <li><h3>Every day</h3><p>Each person adds a scrap to the stack each day. That keeps the streak going and keeps Bean, our campfire cat, warm. It works as the app does today, inside the iMessage thread.</p></li>
+    <li><h3>Make a tile</h3><p>When there is enough in the stack, either person collages the shared scraps into a tile. It appears in the thread as a bubble.</p></li>
+    <li><h3>Outside the thread</h3><p>A Home Screen widget shows the tiles as they are made. A second widget could show the latest scrap a friend sent.</p></li>
+  </ol>
+</section>
+
+<section aria-labelledby="h-panel">
+  <h2 id="h-panel">Collecting: the part still forming</h2>
+  <p>I think the panel should open on the scraps you already have, because then you arrive with something to add. You tap a scrap and it jumps onto a stack, with the same satisfying motion as in the app. When the stack holds what you want, you send it. Making a new scrap comes second: a button that runs through our camera and editor.</p>
+  <figure>
+    <div class="fig">
+      <div class="phone" role="img" aria-label="The Tapestry panel inside Messages. The lower half shows your scraps in a grid. Tapping a scrap moves it into a stack that builds in the send bar above, and nothing sends until you press the send arrow.">
+        <div class="screen">
+          <div class="island"></div>
+          <div class="statusbar"><span>2:58</span><span class="r"><span class="sig"><i></i><i></i><i></i><i></i></span><span class="batt"><i></i></span></span></div>
+          <div class="who"><span class="back">&#8249;</span><div class="av">S</div><small>Sam</small></div>
+          <div class="thread" style="justify-content:flex-end">
+            <div class="card faded">
+              <div class="pic" style="height:78px">
+                <img src="/scraps/s1.png" alt="" style="height:66px;left:70px;top:6px;rotate:-14deg">
+                <img src="/scraps/s2.png" alt="" style="height:52px;left:94px;top:15px;rotate:10deg">
+                <img src="/scraps/s3.png" alt="" style="height:62px;left:82px;top:9px;rotate:-3deg">
+              </div>
+              <div class="cap"><div><b>Sam started a tapestry</b></div></div>
+            </div>
+          </div>
+          <div class="compose" style="position:relative">
+            <span class="pin" style="top:-6px;right:44px">2</span>
+            <div class="plus">+</div>
+            <div class="field" style="padding:7px 7px 7px 8px">
+              <div class="pend">
+                <div class="st">
+                  <img src="/scraps/s4.png" alt="" style="height:44px;left:2px;top:10px;rotate:-12deg">
+                  <img src="/scraps/s6.png" alt="" style="height:38px;left:30px;top:24px;rotate:10deg">
+                  <img src="/scraps/s7.png" alt="" style="height:40px;left:20px;top:8px;rotate:-4deg">
+                </div>
+                <div><b style="font-size:13px">3 scraps</b><span style="display:block;font-size:11.500px;color:#a0a0a8">ready to send</span></div>
+              </div>
+              <span class="send"><svg viewBox="0 0 14 14" aria-hidden="true"><path d="M7 12V2.500M2.800 6.500L7 2.300l4.200 4.200" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+            </div>
+          </div>
+          <div class="tray" style="position:relative">
+            <div class="apps"><i></i><img src="/logo-mark.png" alt=""><i></i><i></i><i></i><i></i></div>
+            <div class="trayhead">Your scraps<span>Tap to add</span></div>
+            <span class="pin" style="top:74px;left:118px">1</span>
+            <span class="pin" style="bottom:58px;right:4px">3</span>
+            <div class="grid">
+              <div class="cell on"><img src="/scraps/s4.png" alt=""></div>
+              <div class="cell"><img src="/scraps/s3.png" alt=""></div>
+              <div class="cell on"><img src="/scraps/s7.png" alt=""></div>
+              <div class="cell"><img src="/scraps/s5.png" alt=""></div>
+              <div class="cell on"><img src="/scraps/s6.png" alt=""></div>
+              <div class="cell"><img src="/scraps/s1.png" alt=""></div>
+              <div class="cell"><img src="/scraps/s2.png" alt=""></div>
+              <div class="cell"><div class="new">+<small>New</small></div></div>
+            </div>
+          </div>
+          <div class="homebar" style="background:#fff"></div>
+        </div>
+      </div>
+      <ol class="notes">
+        <li><span class="n">1</span><div><h3>Your scraps come first</h3><p>The panel opens on what you already have. Tap one and it jumps onto the stack. The ticked ones are already on it.</p></div></li>
+        <li><span class="n">2</span><div><h3>The stack builds in the send bar</h3><p>Each tap adds to the stack you are about to send. Nothing goes until you press the arrow.</p></div></li>
+        <li><span class="n">3</span><div><h3>New comes second</h3><p>Opens the camera and editor to cut out something fresh. It may have to hand off to the app.</p></div></li>
+      </ol>
+    </div>
+    <figcaption>The panel as I picture it today, with three scraps picked and waiting in the send bar.</figcaption>
+  </figure>
+</section>
+
+<section aria-labelledby="h-app">
+  <h2 id="h-app">Where the app fits</h2>
+  <p>Everything in the bubbles also shows in the app's chat. You can open the app, find the same conversation, see the stack and start the tapestry from there, and the chat stays up to date. Text messages sent in the app's chat can still be collected. iMessage texts can't, because Apple gives apps no way into the menu that appears when you hold a message.</p>
+  <figure>
+    <div class="draw">
+      <svg viewBox="0 0 900 320" role="img" aria-label="The iMessage thread carries bubbles to and from the Tapestry panel. The panel saves each add to the Tapestry server, and the server feeds the same stack to the app and the newest tile to the widget.">
+        <defs>
+          <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker>
+        </defs>
+        <rect class="box" x="10" y="120" width="172" height="80" rx="10"/>
+        <text class="bt" x="96" y="155" text-anchor="middle">iMessage thread</text>
+        <text class="bs" x="96" y="175" text-anchor="middle">bubbles between two phones</text>
+        <rect class="box" x="292" y="120" width="140" height="80" rx="10"/>
+        <text class="bt" x="362" y="155" text-anchor="middle">Tapestry panel</text>
+        <text class="bs" x="362" y="175" text-anchor="middle">inside Messages</text>
+        <rect class="box box-k" x="546" y="120" width="170" height="80" rx="10"/>
+        <text class="bt bt-k" x="631" y="155" text-anchor="middle">Tapestry server</text>
+        <text class="bs bs-k" x="631" y="175" text-anchor="middle">the stack, the streak, tiles</text>
+        <rect class="box" x="756" y="24" width="134" height="72" rx="10"/>
+        <text class="bt" x="823" y="55" text-anchor="middle">Tapestry app</text>
+        <text class="bs" x="823" y="75" text-anchor="middle">same chat, tile editor</text>
+        <rect class="box" x="756" y="224" width="134" height="72" rx="10"/>
+        <text class="bt" x="823" y="255" text-anchor="middle">Widget</text>
+        <text class="bs" x="823" y="275" text-anchor="middle">Home Screen</text>
+        <line class="lead-line" x1="182" y1="146" x2="290" y2="146" marker-end="url(#arr)"/>
+        <text class="al" x="237" y="138" text-anchor="middle">tap opens</text>
+        <line class="lead-line" x1="292" y1="174" x2="184" y2="174" marker-end="url(#arr)"/>
+        <text class="al" x="237" y="192" text-anchor="middle">sends bubble</text>
+        <line class="lead-line" x1="432" y1="146" x2="544" y2="146" marker-end="url(#arr)"/>
+        <text class="al" x="489" y="138" text-anchor="middle">saves each add</text>
+        <line class="lead-line" x1="546" y1="174" x2="434" y2="174" marker-end="url(#arr)"/>
+        <text class="al" x="489" y="192" text-anchor="middle">loads the stack</text>
+        <line class="lead-line" x1="690" y1="118" x2="754" y2="94" marker-end="url(#arr)" marker-start="url(#arr)"/>
+        <text class="al" x="700" y="86" text-anchor="end">reads and writes the same stack</text>
+        <line class="lead-line" x1="690" y1="202" x2="754" y2="228" marker-end="url(#arr)"/>
+        <text class="al" x="700" y="244" text-anchor="end">newest tile</text>
+      </svg>
+    </div>
+    <figcaption>Apple's thread carries the bubbles. Our server holds the stack, so the panel, the app and the widget all show the same thing.</figcaption>
+  </figure>
+</section>
+
+<section aria-labelledby="h-apple">
+  <h2 id="h-apple">What Apple allows, as I understand it</h2>
+  <div class="cols">
+    <div class="col"><span class="tag">Works</span>
+      <ul>
+        <li>A tappable bubble that opens our panel inside Messages.</li>
+        <li>The same bubble offering the App Store to a friend who doesn't have Tapestry.</li>
+        <li>A newer bubble taking the place of the one before it, so the thread shows one current stack.</li>
+        <li>Home Screen widgets. Tapestry has one for tiles today.</li>
+      </ul></div>
+    <div class="col"><span class="tag">Doesn't</span>
+      <ul>
+        <li>Tapping a lone sticker. It opens nothing.</li>
+        <li>Collecting an iMessage text. Apps can't add to the hold menu or read the thread.</li>
+        <li>Sending by itself. The person presses send every time.</li>
+        <li>Knowing who is in the thread. The panel gets no names or numbers.</li>
+      </ul></div>
+    <div class="col"><span class="tag">Needs a test</span>
+      <ul>
+        <li>The stack updating in the send bar with each tap.</li>
+        <li>A tile that plays as a loop inside its bubble.</li>
+        <li>The camera and cut-out running inside the panel, where memory is tight.</li>
+        <li>The panel knowing you are signed in to the app.</li>
+      </ul></div>
+  </div>
+</section>
+
+<section aria-labelledby="h-open">
+  <h2 id="h-open">Open questions</h2>
+  <div class="q">
+    <div><h3>What does collecting look like?</h3><p>The tray-then-stack shape above feels clearest to me, but this is where the idea is least settled.</p></div>
+    <div><h3>Where does the stack live?</h3><p>For the streak and the app's chat to match the thread, each add has to reach our server. So the panel has to know who you are. What does a friend with no account see?</p></div>
+    <div><h3>New scraps: in the panel or in the app?</h3><p>If the camera and editor don't fit inside Messages, New opens the app and comes back.</p></div>
+    <div><h3>Group threads</h3><p>Everything here is drawn for two people. A group stack needs its own thinking.</p></div>
+  </div>
+</section>
+
+<footer><span>The phones are drawings of an idea, not a shipped feature. The scraps are real ones made in Tapestry.</span><a href="/">jointhetapestry.com</a></footer>
+</main>
+</body>
+</html>
